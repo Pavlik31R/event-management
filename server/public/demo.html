@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>WebSocket demo</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; }
+    fieldset { margin-bottom: 1rem; } input, button { padding: .3rem .5rem; margin: .15rem; }
+    #log { background: #111; color: #cfc; padding: .75rem; height: 320px; overflow: auto; white-space: pre-wrap; font: 12px monospace; }
+    #status { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>WebSocket demo <span id="status">● offline</span></h1>
+  <fieldset>
+    <legend>1. Вхід</legend>
+    <input id="email" value="user@example.com"> <input id="password" type="password" value="password123">
+    <button id="login">Увійти та підключитись</button> <button id="disconnect">Відключитись</button>
+  </fieldset>
+  <fieldset>
+    <legend>2. Кімнати</legend>
+    <button data-room="events">events</button> <button data-room="locations">locations</button>
+    <button data-room="tags">tags</button> <button data-room="presence">presence</button>
+    <input id="eventId" size="4" placeholder="id"> <button id="joinEvent">event:&lt;id&gt;</button>
+    <button id="presenceList">Хто онлайн?</button> <button id="unread">Непрочитані сповіщення</button>
+  </fieldset>
+  <div id="log"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/demo.js"></script>
+</body>
+</html>

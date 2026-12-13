@@ -1,0 +1,13 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+.DS_Store
+
+# Звіти аналізу пакета та локальні прив’язки до платформ розгортання
+stats.html
+stats.json
+.vercel
+.netlify

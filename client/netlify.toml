@@ -1,0 +1,35 @@
+# Альтернатива Vercel. Змінні VITE_* задаються в Site configuration → Environment variables.
+[build]
+  base = "client"
+  command = "npm run build"
+  publish = "dist"
+
+# SPA: усі шляхи, яких немає серед файлів, віддають index.html (інакше пряме відкриття /users дасть 404)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Хешовані файли збірки незмінні: кешуємо на рік
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Service worker і маніфест мають перевірятися щоразу, інакше оновлення застосунку не дійде до користувачів
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"

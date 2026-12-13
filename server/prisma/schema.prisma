@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  previewFeatures = ["relationJoins"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum NotificationType {
+  INFO
+  EVENT_UPDATED
+  EVENT_CANCELLED
+  TICKET
+  SYSTEM
+}
+
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+}
+
+enum TicketStatus {
+  RESERVED
+  PAID
+  CANCELLED
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String // Argon2id-хеш (сіль і параметри всередині рядка)
+  name      String
+  role      Role     @default(USER)
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organizedEvents Event[]        @relation("Organizer")
+  tickets         Ticket[]
+  files           File[]
+  refreshTokens   RefreshToken[]
+  notifications   Notification[]
+}
+
+model Location {
+  id       Int     @id @default(autoincrement())
+  name     String
+  address  String
+  city     String
+  capacity Int
+  events   Event[]
+}
+
+model Tag {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  events Event[]
+}
+
+model Event {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  startsAt    DateTime
+  endsAt      DateTime
+  price       Decimal  @default(0) @db.Decimal(10, 2)
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organizerId Int
+  organizer   User     @relation("Organizer", fields: [organizerId], references: [id], onDelete: Restrict)
+  locationId  Int
+  location    Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  tags    Tag[]
+  tickets Ticket[]
+
+  @@index([startsAt])
+  @@index([organizerId])
+  @@index([locationId])
+}
+
+model Ticket {
+  id        Int          @id @default(autoincrement())
+  status    TicketStatus @default(RESERVED)
+  createdAt DateTime     @default(now())
+
+  eventId Int
+  event   Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId  Int
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId])
+  @@index([eventId, status])
+}
+
+model File {
+  id           Int      @id @default(autoincrement())
+  filename     String
+  originalName String
+  mimetype     String
+  size         Int
+  path         String
+  uploadedBy   Int
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [uploadedBy], references: [id], onDelete: Cascade)
+
+  @@index([uploadedBy])
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  userId    Int
+  expiresAt DateTime
+  revokedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Журнал дій користувачів (без FK, щоб записи переживали видалення користувача)
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  action    String
+  entity    String
+  status    Int
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model Notification {
+  id        Int                  @id @default(autoincrement())
+  userId    Int
+  type      NotificationType     @default(INFO)
+  priority  NotificationPriority @default(NORMAL)
+  title     String
+  body      String
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime             @default(now())
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+}
+
+// Журнал realtime-подій: id — порядковий номер для відновлення пропущених подій після reconnect
+model RealtimeEvent {
+  id        Int      @id @default(autoincrement())
+  name      String
+  rooms     String[]
+  payload   Json
+  createdAt DateTime @default(now())
+
+  @@index([rooms], type: Gin)
+  @@index([createdAt])
+}

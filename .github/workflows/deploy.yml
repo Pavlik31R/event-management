@@ -1,0 +1,81 @@
+name: CI/CD
+
+# Репозиторій містить server/ і client/, тому CI/CD стосується лише клієнтської частини (client/).
+on:
+  push:
+    branches: [main]
+    paths: ['client/**', '.github/workflows/deploy.yml']
+  pull_request:
+    branches: [main]
+    paths: ['client/**', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+# Новий push скасовує попередній запуск для тієї ж гілки (економить хвилини й не плутає розгортання)
+concurrency:
+  group: client-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Лінтинг, тести, збірка
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Налаштування Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Встановлення залежностей
+        run: npm ci
+
+      - name: Лінтинг
+        run: npm run lint
+
+      - name: Тести
+        run: npm test
+
+      - name: Збірка (перевірка типів + production-збірка)
+        run: npm run build
+
+      - name: Розмір початкового завантаження
+        run: node scripts/initial-size.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Розгортання на Vercel
+    # Розгортання лише після успішних перевірок і лише з гілки main
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    # Команди Vercel виконуються з КОРЕНЯ репозиторію: каталог client вказано в налаштуваннях проєкту
+    # Vercel (Settings → General → Root Directory), тому тут working-directory не задається.
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Встановлення Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Отримання налаштувань проєкту (разом зі змінними VITE_*)
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Збірка
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Розгортання
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Events — система управління подіями</title>
+    <meta
+      name="description"
+      content="Переглядайте найближчі події, реєструйтеся та отримуйте сповіщення в реальному часі. Адаптивний застосунок з офлайн-режимом."
+    />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="canonical" href="%VITE_SITE_URL%/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Open Graph: попередній перегляд посилання в месенджерах і соцмережах -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Events" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:title" content="Events — система управління подіями" />
+    <meta property="og:description" content="Реєстрація на події та сповіщення в реальному часі." />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Events — система управління подіями" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Events — система управління подіями" />
+    <meta
+      name="twitter:description"
+      content="Реєстрація на події та сповіщення в реальному часі."
+    />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.png" />
+
+    <script>
+      // Застосовуємо збережену тему до відтворення React, щоб уникнути «блимання» світлої теми
+      (function () {
+        var saved = localStorage.getItem('theme');
+        var dark = saved
+          ? saved === 'dark'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.classList.add('dark');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Для роботи застосунку потрібен увімкнений JavaScript.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
