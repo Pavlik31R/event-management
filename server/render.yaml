@@ -1,5 +1,3 @@
-# Render Blueprint. Безкоштовний тариф: сервіс «засинає» після 15 хв без запитів,
-# файлова система тимчасова, безкоштовна БД Render діє 30 днів (див. docs/DEPLOY.md).
 services:
   - type: web
     name: event-management-api
